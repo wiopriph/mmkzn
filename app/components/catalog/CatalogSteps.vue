@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // "От выбора материала до отгрузки" - фреймы 12746:4708 (1282x853) и 12783:5220
 // (моб. 390x800): каскад SectionCascade, в карточке номер шага 64px (моб. 42),
-// название 24/26.4 (моб. 12/15.6) и подпись у нижнего края.
+// название 24/26.4 и подпись у нижнего края.
 interface Step { title: string; caption: string }
 
 defineProps<{
@@ -57,10 +57,11 @@ defineProps<{
 
 .head {
   display: flex;
-  align-items: center;
+  align-items: flex-start; // моб.: название в две строки выше цифры, верх общий
   gap: calc(var(--spacing) * 1.25);
 
   @include from-lg {
+    align-items: center;
     gap: calc(var(--spacing) * 2.5);
   }
 }
@@ -76,27 +77,25 @@ defineProps<{
 }
 
 .step-title {
-  max-width: 6.2rem;
-  @include text-small;
-  line-height: 1.3;
+  max-width: 12.5rem;
+  @include text-card;
+  font-weight: 400;
+  line-height: 1.1;
 
-  @include from-lg {
-    max-width: 12.5rem;
-    @include text-card;
-    font-weight: 400;
-    line-height: 1.1;
+  // перенос из контента ("Получите / счёт") есть только в моб. макете
+  @include below-lg {
+    white-space: pre-line;
   }
 }
 
 .caption {
   margin-top: auto;
   padding-top: calc(var(--spacing) * 2);
-  font-size: 0.625rem; // в моб. макете 8px - поднято до читаемых 10
-  line-height: 1.2;
+  white-space: pre-line;
+  @include text-small;
+  line-height: 1.3;
 
-  // переносы подписей заданы в контенте, но только для десктопа
   @include from-lg {
-    white-space: pre-line;
     @include text-caption;
     line-height: 1.2;
   }

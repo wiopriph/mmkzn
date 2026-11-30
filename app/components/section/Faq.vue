@@ -84,7 +84,7 @@ const { data: contacts } = useContacts();
 }
 
 .body {
-  padding-block: calc(var(--spacing) * 7.5) calc(var(--spacing) * 12.25);
+  padding-block: calc(var(--spacing) * 7.5) calc(var(--spacing) * 5.5);
 
   @include from-lg {
     margin-left: 24.1875rem;
@@ -132,7 +132,7 @@ const { data: contacts } = useContacts();
 .list {
   display: grid;
   gap: calc(var(--spacing) * 1.25);
-  margin-top: calc(var(--spacing) * 7.25);
+  margin-top: calc(var(--spacing) * 5);
 
   @include from-lg {
     gap: calc(var(--spacing) * 3.75);
@@ -142,6 +142,11 @@ const { data: contacts } = useContacts();
 
 .item {
   border: 1px solid var(--color-ink-muted);
+
+  // в моб. макете рамка вопроса светлее: #8a8a8a с прозрачностью 45%
+  @include below-lg {
+    border-color: color-mix(in srgb, var(--color-ink-muted) 45%, transparent);
+  }
 }
 
 .summary {
@@ -170,13 +175,16 @@ const { data: contacts } = useContacts();
 }
 
 .question {
-  font-size: 0.625rem; // мобилка 10/11
-  font-weight: 400;
-  line-height: 1.1;
+  max-width: 15.5rem; // длинные вопросы переносятся как в моб. макете
+  font-size: var(--text-small); // мобилка 12/18, жирность 500
+  font-weight: 500;
+  line-height: 1.5;
   white-space: pre-line;
 
   @include from-lg {
+    max-width: none;
     font-size: var(--text-lead);
+    font-weight: 400;
     line-height: 1.4;
   }
 }
@@ -202,7 +210,7 @@ const { data: contacts } = useContacts();
   gap: calc(var(--spacing) * 2);
   max-width: 43rem;
   padding: 0 calc(var(--spacing) * 4.5 - 1px) calc(var(--spacing) * 3.5);
-  font-size: 0.625rem; // в масштабе вопроса моб. макета (10px)
+  font-size: var(--text-small); // в масштабе вопроса моб. макета (12px)
   line-height: 1.5;
 
   @include from-lg {

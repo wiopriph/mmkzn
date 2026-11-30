@@ -5,7 +5,8 @@
 // материала свой (materials: slug -> начала названий параметров).
 // Материалы без таблицы во вкладки не попадают. Кнопки макета "Скачать образец"
 // и "Сертификат" появятся вместе с PDF-документами; пока есть ссылка на полную
-// таблицу на странице материала.
+// таблицу на странице материала. Вкладки: на десктопе строка с разделителями,
+// на мобилке сетка ячеек в две колонки (нечетная последняя - на всю ширину).
 const props = defineProps<{
   title: string
   text: string
@@ -185,9 +186,9 @@ const activePassport = computed(() =>
 
 // позиции узоров - от низа секции: высота блока зависит от числа строк таблицы
 .pattern-mob {
-  left: -202px;
-  bottom: -315px;
-  width: 701px;
+  left: -72px;
+  bottom: -282px;
+  width: 528px;
 
   @include from-lg {
     display: none;
@@ -208,7 +209,7 @@ const activePassport = computed(() =>
 .grid {
   position: relative;
   display: grid;
-  padding-block: calc(var(--spacing) * 17.25) calc(var(--spacing) * 68.75);
+  padding-block: calc(var(--spacing) * 17.25) calc(var(--spacing) * 39.75);
 
   @include from-lg {
     grid-template-columns: 1fr 1fr;
@@ -240,7 +241,7 @@ const activePassport = computed(() =>
 }
 
 .panel {
-  margin-top: calc(var(--spacing) * 12.5);
+  margin-top: calc(var(--spacing) * 7.5);
 
   @include from-lg {
     margin-top: 0;
@@ -249,63 +250,98 @@ const activePassport = computed(() =>
 }
 
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  row-gap: calc(var(--spacing) * 2);
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+
+  @include from-lg {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: calc(var(--spacing) * 2);
+  }
 }
 
 .tab {
-  padding-inline: calc(var(--spacing) * 1.25);
-  font-size: 0.6875rem; // 11px: четыре вкладки в одну строку на 390 (в макете 10)
-  line-height: 1.3;
   cursor: pointer;
   transition: color 0.2s;
+
+  // ячейки 40px, рамки соседей перекрываются на 1px
+  @include below-lg {
+    min-height: calc(var(--spacing) * 10);
+    padding-inline: calc(var(--spacing) * 2);
+    border: 1px solid var(--color-paper);
+    font-size: 0.625rem; // 10/11, у активной вкладки 12/13.2
+    line-height: 1.1;
+
+    &:nth-child(even) {
+      margin-left: -1px;
+    }
+
+    &:nth-child(n + 3) {
+      margin-top: -1px;
+    }
+
+    &:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+
+    &.active {
+      border-color: transparent;
+      background: var(--gradient-button) border-box;
+      font-size: var(--text-small);
+    }
+  }
 
   @include from-lg {
     padding-inline: calc(var(--spacing) * 3);
     @include text-body-sm;
     line-height: 1.875; // 30px - высота разделителя макета
-  }
 
-  &:first-child {
-    padding-left: 0;
-  }
+    &:first-child {
+      padding-left: 0;
+    }
 
-  & + & {
-    border-left: 1px solid color-mix(in srgb, var(--color-paper) 50%, transparent);
-  }
+    & + & {
+      border-left: 1px solid color-mix(in srgb, var(--color-paper) 50%, transparent);
+    }
 
-  &:hover,
-  &:focus-visible,
-  &.active {
-    color: var(--color-accent-mid);
+    &:hover,
+    &:focus-visible,
+    &.active {
+      color: var(--color-accent-mid);
+    }
   }
 }
 
 .heading {
-  margin-top: calc(var(--spacing) * 7.5);
-  @include text-body-sm;
+  margin-top: calc(var(--spacing) * 10);
+  font-size: var(--text-card);
   font-weight: 500;
   line-height: 1.3;
 
   @include from-lg {
+    margin-top: calc(var(--spacing) * 7.5);
     font-size: 2rem; // 32/41.6, токена нет
   }
 }
 
 .material {
-  margin-top: calc(var(--spacing) * 1.25);
   @include text-small;
+  line-height: 1.2;
 
   @include from-lg {
+    margin-top: calc(var(--spacing) * 1.25);
     @include text-card;
     font-weight: 400;
   }
 }
 
 .rows {
-  margin-top: calc(var(--spacing) * 3.75);
+  margin-block: calc(var(--spacing) * 5) 0;
   border-top: 1px solid var(--color-paper);
+
+  @include from-lg {
+    margin-top: calc(var(--spacing) * 3.75);
+  }
 }
 
 .row {
@@ -313,9 +349,10 @@ const activePassport = computed(() =>
   align-items: baseline;
   justify-content: space-between;
   gap: calc(var(--spacing) * 4);
-  padding-block: calc(var(--spacing) * 2);
+  padding-block: calc(var(--spacing) * 2.5) calc(var(--spacing) * 2.15); // шаг строк 34px
   border-bottom: 1px solid var(--color-paper);
   @include text-small;
+  line-height: 1.2;
 
   @include from-lg {
     padding-block: calc(var(--spacing) * 5);
@@ -332,7 +369,7 @@ const activePassport = computed(() =>
 
 .more {
   width: 100%;
-  margin-top: calc(var(--spacing) * 7.5);
+  margin-top: calc(var(--spacing) * 5);
 
   @include from-lg {
     width: auto;

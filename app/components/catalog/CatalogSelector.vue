@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// "Подобрать под задачу" - фреймы 12743:4465 (1282x960) и 12783:5894 (моб. 390x1200).
+// "Подобрать под задачу" - фреймы 12743:4465 (1282x960) и 12783:5894 (моб. 390x1200,
+// в редакции от 27.11.2026 тексты моб. версии подняты до 12px).
 // Слева задачи, справа рекомендация; название, цена и ссылка берутся из
 // content/materials. В макете одно состояние: задача без материала
 // ("Моей задачи здесь нет") показывает fallback с кнопкой на форму.
@@ -289,15 +290,17 @@ const recommendation = computed(() => {
 
 .task-name {
   font-size: var(--text-small);
+  font-weight: 500;
   line-height: 1.2;
 
   @include from-lg {
     font-size: var(--text-card);
+    font-weight: 400;
   }
 }
 
 .task-hint {
-  font-size: 0.625rem; // в моб. макете 8px - поднято до читаемых 10
+  font-size: var(--text-small);
   line-height: 1.2;
 
   @include from-lg {
@@ -332,7 +335,7 @@ const recommendation = computed(() => {
 
 .why {
   margin-top: calc(var(--spacing) * 2.5);
-  font-size: 0.625rem; // в моб. макете 8/12
+  font-size: var(--text-small);
   line-height: 1.5;
 
   @include from-lg {
@@ -345,8 +348,8 @@ const recommendation = computed(() => {
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: minmax(0, 1fr);
-  min-height: calc(var(--spacing) * 15);
-  margin-top: calc(var(--spacing) * 12.5);
+  min-height: calc(var(--spacing) * 22.5);
+  margin-block: calc(var(--spacing) * 5) 0;
 
   @include from-lg {
     min-height: calc(var(--spacing) * 30);
@@ -363,18 +366,14 @@ const recommendation = computed(() => {
   }
 
   dt {
-    font-size: var(--text-caption);
+    font-size: var(--text-body);
     font-weight: 500;
     line-height: 1.1;
-
-    @include from-lg {
-      font-size: var(--text-body);
-    }
   }
 
   dd {
     margin: calc(var(--spacing) * 2.5) 0 0;
-    font-size: 0.625rem; // в моб. макете 8/12
+    font-size: 0.625rem; // в моб. макете 8/12 - поднято до читаемых 10
     line-height: 1.5;
 
     @include from-lg {
@@ -387,7 +386,11 @@ const recommendation = computed(() => {
 // цена и кнопки прижаты к низу панели: ее высота задана списком задач
 .footer {
   margin-top: auto;
-  padding-top: calc(var(--spacing) * 10.25);
+  padding-top: calc(var(--spacing) * 2.75);
+
+  @include from-lg {
+    padding-top: calc(var(--spacing) * 10.25);
+  }
 }
 
 .price {
