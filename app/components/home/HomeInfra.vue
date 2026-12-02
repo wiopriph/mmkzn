@@ -9,8 +9,7 @@ defineProps<{
   stats: Stat[]
 }>();
 
-// страницы "Компания" пока нет (Этап 5) - кнопка ведет к форме диалога
-const cta = { label: 'Подробнее о нас', href: '#dialog' };
+const cta = { label: 'Подробнее о нас', href: '/o-kompanii/' };
 </script>
 
 <template>

@@ -5,7 +5,8 @@
 // телефон 36/38.2 и кружки MAX+Telegram 48px — слева снизу, узор 600×528
 // справа за верхней кромкой. Мобилка — фрейм 10406:4320 (390×900): всё в стопку,
 // заголовок 58/58, форма 292px, телефон 32/33.9 и иконки по центру.
-// Общий CTA-блок: тексты в content/_data/dialog.yml, ставится на любую страницу.
+// Общий CTA-блок: тексты в content/_data/dialog.yml, ставится на любую страницу;
+// страница может подменить заголовок пропом title ("Обсудим ваш объем?").
 interface DialogData {
   title: string
   text: string
@@ -14,6 +15,8 @@ interface DialogData {
   submit: string
   consent: string
 }
+
+const props = withDefaults(defineProps<{ title?: string }>(), { title: undefined });
 
 const { data: dialog } = await useAsyncData('dialog', async () => {
   const doc = await queryCollection('data').where('stem', 'LIKE', '%dialog')
@@ -54,7 +57,7 @@ function onSubmit() {
           v-reveal
           class="title"
         >
-          {{ dialog.title }}
+          {{ props.title ?? dialog.title }}
         </h2>
 
         <p

@@ -1,0 +1,65 @@
+<script setup lang="ts">
+// Hero "О компании" - фреймы 12867:4604 (1282x700) и 12936:3424 (моб. 390x800):
+// плоская синяя заливка, заголовок 96/96 (моб. 60/60) под шапкой и подзаголовок.
+defineProps<{
+  title: string
+  text: string
+}>();
+</script>
+
+<template>
+  <section class="hero">
+    <div class="container">
+      <h1
+        v-reveal
+        class="title"
+      >
+        {{ title }}
+      </h1>
+
+      <p
+        v-reveal="{ delay: 150 }"
+        class="text"
+      >
+        {{ text }}
+      </p>
+    </div>
+  </section>
+</template>
+
+<style scoped lang="scss">
+.hero {
+  min-height: 50rem;
+  padding-top: calc(var(--spacing) * 24.25);
+  background: var(--color-brand-mid);
+  color: var(--color-paper);
+
+  @include from-lg {
+    min-height: 43.75rem;
+    padding-top: calc(var(--spacing) * 18.5);
+  }
+}
+
+.title {
+  @include text-display-sm;
+  line-height: 1;
+
+  @include from-lg {
+    max-width: 61rem;
+    @include text-display;
+  }
+}
+
+.text {
+  max-width: 19rem; // перенос как в моб. макете: "...материалов / и бетона"
+  margin-top: calc(var(--spacing) * 5.75);
+  @include text-body;
+
+  @include from-lg {
+    max-width: none;
+    margin-top: calc(var(--spacing) * 7.75);
+    @include text-lead;
+    line-height: 1.3;
+  }
+}
+</style>

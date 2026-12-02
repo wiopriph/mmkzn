@@ -12,7 +12,7 @@ const menuOpen = ref(false);
 const menu = [
   { label: 'Продукция', to: '/nasha-produkcziya/' },
   { label: 'Услуги', to: '/uslugi/' },
-  { label: 'Компания', to: '/#infra' },
+  { label: 'Компания', to: '/o-kompanii/' },
   { label: 'Контакты', to: '/#dialog' },
 ];
 </script>

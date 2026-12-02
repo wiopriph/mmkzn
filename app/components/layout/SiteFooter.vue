@@ -11,7 +11,7 @@ const { data: contacts } = useContacts();
 const menu = [
   { label: 'Продукция', to: '/nasha-produkcziya/' },
   { label: 'Услуги', to: '/uslugi/' },
-  { label: 'Компания', to: '/#infra' },
+  { label: 'Компания', to: '/o-kompanii/' },
   { label: 'Новости', to: '/blog/' },
   { label: 'Контакты', to: '/#dialog' },
 ];
