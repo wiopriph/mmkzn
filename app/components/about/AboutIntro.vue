@@ -17,7 +17,7 @@ defineProps<{
       <img
         src="/design/about/pattern-zigzag.svg"
         alt=""
-        width="363"
+        width="386"
         height="1057"
         class="pattern"
       >
@@ -63,17 +63,18 @@ defineProps<{
 .pattern {
   position: absolute;
   max-width: none;
-  // моб.: фрейм узора 156x197 на x341 y347, рисунок занимает его левые 68px
+  // моб.: фрейм узора 156x197 на x341 y347, рисунок занимает его левые 72px
   top: 21.6875rem;
   left: 21.3125rem;
-  width: 4.25rem;
+  width: 4.5rem;
   height: auto;
   transform: scaleX(-1);
 
+  // левые круги выходят за край макета на 65px: на экране шире макета видны целиком
   @include from-lg {
     top: -59px;
-    left: -42px;
-    width: 363px;
+    left: -65px;
+    width: 386px;
     transform: none;
   }
 }

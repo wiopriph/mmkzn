@@ -3,7 +3,7 @@
 // (моб. 390x800): карусель круглых фото по кругу. Активное фото в центре (428px,
 // моб. 266), остальные 160px (моб. 120) с шагом 13px. Позиция слота не ограничена:
 // слот с номером position показывает фото position mod N, поэтому лента бесконечна
-// и круги едут без скачков.
+// и круги едут без скачков. Клик по кругу открывает полноэкранную галерею UiLightbox.
 interface Photo { src: string; alt: string }
 
 const props = defineProps<{
@@ -11,6 +11,8 @@ const props = defineProps<{
   text: string
   prevLabel: string
   nextLabel: string
+  openLabel: string
+  closeLabel: string
   photos: Photo[]
 }>();
 
@@ -33,7 +35,10 @@ const slots = computed(() => {
     const photo = props.photos[photoIndexAt(position)];
 
     if (photo) {
-      result.push({ position, offset, photo });
+      // дальние слоты повторяют уже показанные фото - для клавиатуры и скринридера они лишние
+      const isDuplicate = Math.abs(offset) > props.photos.length / 2;
+
+      result.push({ position, offset, photo, photoIndex: photoIndexAt(position), isDuplicate });
     }
   }
 
@@ -41,6 +46,20 @@ const slots = computed(() => {
 });
 
 const activeIndex = computed(() => photoIndexAt(activePosition.value));
+
+const galleryIndex = ref<number>();
+
+// после закрытия галереи карусель доезжает до фото, на котором ее закрыли
+watch(galleryIndex, (index, previousIndex) => {
+  if (index !== undefined || previousIndex === undefined) {
+    return;
+  }
+
+  const count = props.photos.length;
+  const forward = (previousIndex - activeIndex.value + count) % count;
+
+  activePosition.value += forward > count / 2 ? forward - count : forward;
+});
 </script>
 
 <template>
@@ -69,25 +88,29 @@ const activeIndex = computed(() => photoIndexAt(activePosition.value));
       aria-roledescription="carousel"
       :aria-label="title"
     >
-      <div
+      <button
         v-for="slot in slots"
         :key="slot.position"
+        type="button"
         class="slide"
         :class="{ active: slot.offset === 0 }"
         :style="{ '--offset': slot.offset, '--side': Math.sign(slot.offset) }"
-        :aria-hidden="slot.offset === 0 ? undefined : 'true'"
+        :aria-label="`${openLabel}: ${slot.photo.alt}`"
+        :aria-hidden="slot.isDuplicate ? 'true' : undefined"
+        :tabindex="slot.isDuplicate ? -1 : undefined"
+        @click="galleryIndex = slot.photoIndex"
       >
         <NuxtImg
           format="webp"
           :src="slot.photo.src"
-          :alt="slot.offset === 0 ? slot.photo.alt : ''"
+          alt=""
           width="856"
           height="856"
           fit="cover"
           loading="lazy"
           class="photo"
         />
-      </div>
+      </button>
     </div>
 
     <div class="nav">
@@ -115,6 +138,14 @@ const activeIndex = computed(() => photoIndexAt(activePosition.value));
         @click="activePosition += 1"
       />
     </div>
+
+    <UiLightbox
+      v-model="galleryIndex"
+      :photos="photos"
+      :prevLabel="prevLabel"
+      :nextLabel="nextLabel"
+      :closeLabel="closeLabel"
+    />
   </section>
 </template>
 
@@ -192,6 +223,7 @@ const activeIndex = computed(() => photoIndexAt(activePosition.value));
   height: var(--slide);
   overflow: hidden;
   border-radius: 50%;
+  cursor: zoom-in;
   transform: translate(
     calc(-50% + var(--offset) * (var(--slide) + var(--slide-gap)) + var(--side) * (var(--slide-active) - var(--slide)) / 2),
     -50%
@@ -201,6 +233,11 @@ const activeIndex = computed(() => photoIndexAt(activePosition.value));
   &.active {
     width: var(--slide-active);
     height: var(--slide-active);
+  }
+
+  &:focus-visible {
+    outline: 3px solid var(--color-accent-mid);
+    outline-offset: 3px;
   }
 
   @media (prefers-reduced-motion: reduce) {

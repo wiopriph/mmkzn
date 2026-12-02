@@ -11,7 +11,7 @@ interface About {
   intro: { lead: string; paragraphs: string[] }
   scale: { title: string; textBefore: string; address: string; textAfter: string }
   facilities: { title: string; items: { title: string; text: string; image: Photo }[] }
-  park: { title: string; text: string; prevLabel: string; nextLabel: string; photos: Photo[] }
+  park: { title: string; text: string; prevLabel: string; nextLabel: string; openLabel: string; closeLabel: string; photos: Photo[] }
   bands: { image: Photo; video?: string; videoMobile?: string }[]
   portfolio: { title: string; subtitle: string; items: { title: string; points: string[] }[] }
   why: { title: string; titleMobile: string; items: { title: string; text: string }[] }
