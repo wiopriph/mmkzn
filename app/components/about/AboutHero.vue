@@ -1,42 +1,78 @@
 <script setup lang="ts">
 // Hero "О компании" - фреймы 12867:4604 (1282x700) и 12936:3424 (моб. 390x800):
-// плоская синяя заливка, заголовок 96/96 (моб. 60/60) под шапкой и подзаголовок.
+// заголовок 96/96 (моб. 60/60) под шапкой и подзаголовок. В макете фон - плоская
+// синяя заливка; по решению владельца под ней идет видео с причала, поэтому
+// поверх видео лежит синяя вуаль: белый заголовок приходится на светлое небо.
 defineProps<{
   title: string
   text: string
+  image: { src: string; alt: string }
+  video?: string
+  videoMobile?: string
 }>();
 </script>
 
 <template>
-  <section class="hero">
-    <div class="container">
-      <h1
-        v-reveal
-        class="title"
-      >
-        {{ title }}
-      </h1>
+  <SectionVideoBand
+    :image="image"
+    :video="video"
+    :videoMobile="videoMobile"
+    sizes="xs:200vw sm:200vw md:100vw lg:100vw xl:1440px"
+    isPriority
+    class="hero"
+  >
+    <div class="inner">
+      <div class="container">
+        <h1
+          v-reveal
+          class="title"
+        >
+          {{ title }}
+        </h1>
 
-      <p
-        v-reveal="{ delay: 150 }"
-        class="text"
-      >
-        {{ text }}
-      </p>
+        <p
+          v-reveal="{ delay: 150 }"
+          class="text"
+        >
+          {{ text }}
+        </p>
+      </div>
     </div>
-  </section>
+  </SectionVideoBand>
 </template>
 
 <style scoped lang="scss">
 .hero {
-  min-height: 50rem;
-  padding-top: calc(var(--spacing) * 24.25);
+  --band-min-height: 50rem;
+
   background: var(--color-brand-mid);
-  color: var(--color-paper);
 
   @include from-lg {
-    min-height: 43.75rem;
+    --band-min-height: 43.75rem;
+  }
+}
+
+.inner {
+  position: relative;
+  min-height: var(--band-min-height);
+  padding-top: calc(var(--spacing) * 24.25);
+
+  @include from-lg {
     padding-top: calc(var(--spacing) * 18.5);
+  }
+
+  // вуаль плотнее сверху, где текст, и почти сходит на нет к низу кадра
+  &::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--color-brand-mid) 76%, transparent) 0%,
+      color-mix(in srgb, var(--color-brand-mid) 54%, transparent) 45%,
+      color-mix(in srgb, var(--color-brand-mid) 20%, transparent) 100%
+    );
   }
 }
 

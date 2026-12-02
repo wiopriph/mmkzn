@@ -7,7 +7,7 @@ interface Photo { src: string; alt: string }
 
 interface About {
   seo: { title: string; description: string; ogImage?: string }
-  hero: { title: string; text: string }
+  hero: { title: string; text: string; image: Photo; video?: string; videoMobile?: string }
   intro: { lead: string; paragraphs: string[] }
   scale: { title: string; textBefore: string; address: string; textAfter: string }
   facilities: { title: string; items: { title: string; text: string; image: Photo }[] }
