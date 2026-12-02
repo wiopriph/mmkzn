@@ -52,7 +52,7 @@ const [firstBand, secondBand] = about.value.bands;
 
 <template>
   <main v-if="about">
-    <AboutHero v-bind="about.hero" />
+    <SectionPageHero v-bind="about.hero" />
 
     <AboutIntro v-bind="about.intro" />
 
