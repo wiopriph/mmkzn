@@ -1,8 +1,7 @@
 <script setup lang="ts">
 // Hero "О компании" - фреймы 12867:4604 (1282x700) и 12936:3424 (моб. 390x800):
 // заголовок 96/96 (моб. 60/60) под шапкой и подзаголовок. В макете фон - плоская
-// синяя заливка; по решению владельца под ней идет видео с причала, поэтому
-// поверх видео лежит синяя вуаль: белый заголовок приходится на светлое небо.
+// синяя заливка; по решению владельца вместо нее видео с причала без синей вуали.
 defineProps<{
   title: string
   text: string
@@ -53,26 +52,11 @@ defineProps<{
 }
 
 .inner {
-  position: relative;
   min-height: var(--band-min-height);
   padding-top: calc(var(--spacing) * 24.25);
 
   @include from-lg {
     padding-top: calc(var(--spacing) * 18.5);
-  }
-
-  // вуаль плотнее сверху, где текст, и почти сходит на нет к низу кадра
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--color-brand-mid) 76%, transparent) 0%,
-      color-mix(in srgb, var(--color-brand-mid) 54%, transparent) 45%,
-      color-mix(in srgb, var(--color-brand-mid) 20%, transparent) 100%
-    );
   }
 }
 
