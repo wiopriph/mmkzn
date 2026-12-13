@@ -7,7 +7,7 @@ definePageMeta({ headerTheme: 'overlay' });
 
 interface BlogPage {
   seo: { title: string; description: string }
-  hero: { title: string; text: string }
+  hero: { title: string; text: string; image?: { src: string; alt: string }; video?: string; videoMobile?: string }
   listTitle: string
   empty: string
 }

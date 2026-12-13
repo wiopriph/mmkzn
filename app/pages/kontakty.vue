@@ -6,7 +6,7 @@ definePageMeta({ headerTheme: 'overlay' });
 
 interface ContactsPage {
   seo: { title: string; description: string }
-  hero: { title: string; text: string }
+  hero: { title: string; text: string; image?: { src: string; alt: string }; video?: string; videoMobile?: string }
   info: { title: string; telegramLabel: string; maxLabel: string }
   map: { title: string; image: { src: string; alt: string }; openLabel: string; frameTitle: string; widget: string }
   dialog: { title: string }
