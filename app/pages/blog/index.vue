@@ -1,6 +1,23 @@
 <script setup lang="ts">
-// Черновой каркас ленты блога — полноценная лента и RSS придут на Этапе 7.
-definePageMeta({ headerTheme: 'solid' });
+// Лента блога по макету Figma "NY 90" (раздел "БЛОГ"): фреймы 13228:6079 / 13228:5887
+// и моб. 13229:6463 / 13229:6431. Синий hero и сетка карточек 390x580 (моб. 366x501):
+// фото, затемнение снизу, заголовок слева внизу, дата справа.
+// Тексты и SEO-мета - content/_data/blog.yml, новости - content/articles (без черновиков).
+definePageMeta({ headerTheme: 'overlay' });
+
+interface BlogPage {
+  seo: { title: string; description: string }
+  hero: { title: string; text: string }
+  listTitle: string
+  empty: string
+}
+
+const { data: page } = await useAsyncData('blog-page', async () => {
+  const doc = await queryCollection('data').where('stem', 'LIKE', '%blog')
+    .first();
+
+  return unwrapDataDoc<BlogPage>(doc);
+});
 
 const { data: articles } = await useAsyncData('blog-list', () =>
   queryCollection('articles')
@@ -8,14 +25,18 @@ const { data: articles } = await useAsyncData('blog-list', () =>
     .order('publishedAt', 'DESC')
     .all());
 
+if (!page.value) {
+  throw createError({ statusCode: 404 });
+}
+
 useSeoMeta({
-  title: 'Новости — МируМир',
-  description: 'События и новости компании МируМир: поставки нерудных материалов в Татарстане.',
+  title: page.value.seo.title,
+  description: page.value.seo.description,
 });
 
 useOgMeta({
-  title: 'Новости — МируМир',
-  description: 'События и новости компании МируМир: поставки нерудных материалов в Татарстане.',
+  title: page.value.seo.title,
+  description: page.value.seo.description,
 });
 
 useSchemaOrg([
@@ -30,87 +51,96 @@ function formatDate(iso: string) {
 </script>
 
 <template>
-  <main class="container page">
-    <h1 class="title">
-      Новости
-    </h1>
+  <main v-if="page">
+    <SectionPageHero v-bind="page.hero" />
 
-    <ul
-      v-if="articles?.length"
-      class="list"
-    >
-      <li
-        v-for="a in articles"
-        :key="a.path"
-      >
-        <NuxtLink
-          :to="a.path"
-          class="card"
+    <section class="feed">
+      <div class="container">
+        <h2 class="visually-hidden">
+          {{ page.listTitle }}
+        </h2>
+
+        <ul
+          v-if="articles?.length"
+          class="list"
         >
-          <NuxtImg
-            v-if="a.cover"
-            format="webp"
-            :src="a.cover.src"
-            :alt="a.cover.alt"
-            width="780"
-            height="1160"
-            sizes="100vw md:390px"
-            loading="lazy"
-            class="cover"
-          />
+          <li
+            v-for="(article, index) in articles"
+            :key="article.path"
+            v-reveal="{ delay: Math.min(index, 2) * 120 }"
+          >
+            <NuxtLink
+              :to="`${article.path}/`"
+              class="card"
+            >
+              <NuxtImg
+                v-if="article.cover"
+                format="webp"
+                :src="article.cover.src"
+                :alt="article.cover.alt"
+                width="780"
+                height="1160"
+                fit="cover"
+                sizes="100vw md:390px"
+                loading="lazy"
+                class="cover"
+              />
 
-          <span
-            aria-hidden="true"
-            class="shade"
-          />
+              <span
+                aria-hidden="true"
+                class="shade"
+              />
 
-          <span class="caption">
-            <span class="card-title">{{ a.title }}</span>
+              <span class="caption">
+                <span class="card-title">{{ article.title }}</span>
 
-            <span class="date">{{ formatDate(a.publishedAt) }}</span>
-          </span>
-        </NuxtLink>
-      </li>
-    </ul>
+                <span class="date">{{ formatDate(article.publishedAt) }}</span>
+              </span>
+            </NuxtLink>
+          </li>
+        </ul>
 
-    <p
-      v-else
-      class="empty"
-    >
-      Новостей пока нет.
-    </p>
+        <p
+          v-else
+          class="empty"
+        >
+          {{ page.empty }}
+        </p>
+      </div>
+    </section>
   </main>
 </template>
 
 <style scoped lang="scss">
-.page {
-  padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 15);
-}
-
-.title {
-  margin-bottom: calc(var(--spacing) * 8);
-  @include text-h3;
+.feed {
+  padding-block: calc(var(--spacing) * 10) calc(var(--spacing) * 24.5);
+  background: var(--color-paper);
 
   @include from-md {
-    @include text-h1;
+    padding-block: calc(var(--spacing) * 15) calc(var(--spacing) * 25);
   }
 }
 
 .list {
   display: grid;
-  gap: calc(var(--spacing) * 4);
+  gap: calc(var(--spacing) * 5);
 
   @include from-md {
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--spacing) * 3.75);
   }
 }
 
 .card {
   position: relative;
   display: block;
-  aspect-ratio: 390 / 580;
+  aspect-ratio: 366 / 501;
   overflow: hidden;
-  background: var(--color-stone);
+  background: var(--color-brand-mid);
+
+  @include from-md {
+    aspect-ratio: 390 / 580;
+  }
 
   &:hover .cover,
   &:focus-visible .cover {
@@ -129,37 +159,50 @@ function formatDate(iso: string) {
 
 .shade {
   position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 50%;
-  background: linear-gradient(
-    to top,
-    color-mix(in srgb, var(--color-ink-strong) 70%, transparent),
-    transparent
-  );
+  inset: 0;
+  background: var(--gradient-hero-bottom);
 }
 
 .caption {
   position: absolute;
   inset-inline: 0;
   bottom: 0;
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: calc(var(--spacing) * 3);
-  padding: calc(var(--spacing) * 5);
+  padding: calc(var(--spacing) * 3.25);
   color: var(--color-paper);
+
+  @include from-md {
+    padding: calc(var(--spacing) * 5);
+  }
 }
 
+// дата стоит в правом нижнем углу, первая строка заголовка может идти над ней
 .card-title {
-  max-width: 16.25rem;
-  @include text-card;
+  display: block;
+  max-width: 15.5rem;
+  font-size: 0.9375rem; // мобилка 15/21.1, токена нет
+  font-weight: 500;
+  line-height: 1.4;
   text-transform: uppercase;
-  line-height: 1.3;
+
+  @include from-md {
+    max-width: 21rem;
+    font-size: var(--text-card);
+    line-height: 1.3;
+  }
 }
 
 .date {
-  @include text-caption;
+  position: absolute;
+  right: calc(var(--spacing) * 3.25);
+  bottom: calc(var(--spacing) * 3.25);
+  font-size: 0.9375rem;
+  line-height: 1.4;
+
+  @include from-md {
+    right: calc(var(--spacing) * 5);
+    bottom: calc(var(--spacing) * 5);
+    @include text-caption;
+  }
 }
 
 .empty {

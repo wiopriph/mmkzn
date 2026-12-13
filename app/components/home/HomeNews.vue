@@ -98,7 +98,7 @@ function formatDate(iso: string) {
       <NuxtLink
         v-for="a in articles"
         :key="a.path"
-        :to="a.path"
+        :to="`${a.path}/`"
         class="card"
       >
         <NuxtImg

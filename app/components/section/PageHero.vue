@@ -4,24 +4,34 @@
 // видео поверх. В макете десктопный фон был плоской синей заливкой - видео
 // добавлено по решению владельца, как на главной. Заголовок и текст прижаты
 // к низу кадра, где их держит нижнее затемнение полосы.
-defineProps<{
+// Без image hero остается плоской синей заливкой, как в макете ("Контакты", "Блог").
+const props = defineProps<{
   title: string
   text: string
   cta?: { label: string; to: string }
-  image: { src: string; alt: string }
+  image?: { src: string; alt: string }
   video?: string
   videoMobile?: string
 }>();
+
+const SectionVideoBand = resolveComponent('SectionVideoBand');
+
+// на узком экране кадр 16:9 обрезается по высоте - картинке нужна ширина больше экрана
+const bandProps = computed(() => (props.image ?
+  {
+    image: props.image,
+    video: props.video,
+    videoMobile: props.videoMobile,
+    sizes: 'xs:200vw sm:200vw md:100vw lg:100vw xl:1440px',
+    isPriority: true,
+  } :
+  {}));
 </script>
 
 <template>
-  <!-- на узком экране кадр 16:9 обрезается по высоте - картинке нужна ширина больше экрана -->
-  <SectionVideoBand
-    :image="image"
-    :video="video"
-    :videoMobile="videoMobile"
-    sizes="xs:200vw sm:200vw md:100vw lg:100vw xl:1440px"
-    isPriority
+  <component
+    :is="image ? SectionVideoBand : 'section'"
+    v-bind="bandProps"
     class="hero"
   >
     <div class="container inner">
@@ -55,13 +65,14 @@ defineProps<{
         </div>
       </div>
     </div>
-  </SectionVideoBand>
+  </component>
 </template>
 
 <style scoped lang="scss">
 .hero {
   --band-min-height: 50rem;
   background: var(--color-brand-mid);
+  color: var(--color-paper);
 
   @include from-md {
     --band-min-height: 43.75rem;

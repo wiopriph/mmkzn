@@ -13,7 +13,7 @@ const menu = [
   { label: 'Услуги', to: '/uslugi/' },
   { label: 'Компания', to: '/o-kompanii/' },
   { label: 'Новости', to: '/blog/' },
-  { label: 'Контакты', to: '/#dialog' },
+  { label: 'Контакты', to: '/kontakty/' },
 ];
 </script>
 
